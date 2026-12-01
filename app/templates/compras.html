@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% set mostrar_sidebar = true %}
+{% set seccion_actual = 'compras' %}
+
+{% block titulo_pagina %}Compras y Pedidos{% endblock %}
+
+{% block contenido %}
+<style>
+    .card {
+        border: 2px solid #000000 !important;
+        border-radius: 8px;
+    }
+    .card-header {
+        border-bottom: 2px solid #000000 !important;
+    }
+    .form-control, .form-select {
+        border: 1px solid #000000 !important;
+    }
+    .table-bordered {
+        border: 2px solid #000000 !important;
+    }
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid #000000 !important;
+    }
+    .table-bordered thead th {
+        border-bottom: 2px solid #000000 !important;
+    }
+    .alert {
+        border: 2px solid #000000 !important;
+    }
+    hr {
+        border-color: #000000;
+    }
+    label {
+        font-weight: 600;
+        color: #000;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    .table {
+        width: 100%;
+        margin: 0;
+    }
+    .table th, .table td {
+        padding: 0.5rem 0.6rem;
+        vertical-align: middle;
+        text-align: center;
+    }
+    .table td:nth-child(4) {
+        text-align: left;
+    }
+
+    .total-general {
+        text-align: right;
+        font-size: 1.15rem;
+        font-weight: bold;
+        padding: 10px 15px;
+        background: #d4edda;
+        border: 1px solid #28a745;
+        border-radius: 4px;
+        margin-top: 10px;
+        color: #155724;
+    }
+
+    .badge {
+        font-size: 0.85rem;
+    }
+    .small {
+        font-size: 0.85rem;
+    }
+
+    .fecha-impresion {
+        display: none;
+        text-align: center;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+    .botones-accion {
+        margin-bottom: 15px;
+    }
+
+    @media print {
+        .botones-accion, .no-imprimir, .btn, form, nav, footer, .card, .alert, a.btn-secondary, .mt-3, .btn-close, hr, .filtro-fecha {
+            display: none !important;
+        }
+        .fecha-impresion {
+            display: block;
+        }
+        @page { size: A4; margin: 1.5cm; }
+        body { background: #fff; font-size: 13px; }
+        h2, h4 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #000; padding: 6px 8px; font-size: 12px; }
+        th { background: #343a40; color: #fff; }
+        tr:nth-child(even) { background: #f9f9f9; }
+    }
+</style>
+
+<div class="container mt-4">
+    <h2>🛒 Gestión de Compras y Pedidos</h2>
+    <hr>
+
+    <div class="botones-accion filtro-fecha">
+        <div class="row align-items-end g-2">
+            <div class="col-md-3">
+                <label class="form-label">📅 Fecha Inicio:</label>
+                <input type="date" id="fecha-inicio" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">📅 Fecha Fin:</label>
+                <input type="date" id="fecha-fin" class="form-control">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-flex gap-2">
+                    <button type="button" id="btn-descargar-rango" class="btn btn-primary">
+                        📥 Descargar por Rango
+                    </button>
+                    <button type="button" id="btn-descargar-todo" class="btn btn-success">
+                        🖨️ Descargar Todo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fecha-impresion" id="fecha-impresion">
+        <strong>ConstruyeBien - Ferretería y Construcción</strong><br>
+        <strong>Órdenes de Compra</strong><br>
+        Fecha de impresión: <span id="fecha-texto"></span>
+    </div>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+        {% for categoria, mensaje in mensajes %}
+          <div class="alert alert-{{ 'success' if categoria == 'exito' else 'danger' }} alert-dismissible fade show" role="alert">
+            {{ mensaje }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">📝 Crear Nueva Orden de Compra</div>
+        <div class="card-body">
+            <form method="POST" class="row g-3">
+                <div class="col-md-4">
+                    <label>Proveedor</label>
+                    <select name="id_proveedor" class="form-select" required>
+                        <option value="">-- Seleccionar Proveedor --</option>
+                        {% for prov in proveedores %}
+                        <option value="{{ prov.id_proveedor }}">{{ prov.nombre_proveedor }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label>Fecha del Pedido</label>
+                    <input type="date" name="fecha_pedido" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label>Estado</label>
+                    <select name="estado_pedido" class="form-select" required>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Recibido">Recibido</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <hr class="col-12">
+                <h6>Detalle del Pedido</h6>
+                <div id="items-pedido" class="col-12">
+                    <div class="row item-pedido mb-2">
+                        <div class="col-md-5">
+                            <select name="id_producto[]" class="form-select">
+                                <option value="">-- Seleccionar Producto --</option>
+                                {% for p in productos %}
+                                <option value="{{ p.id_producto }}">{{ p.nombre_producto }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" name="cantidad[]" class="form-control" placeholder="Cantidad" min="1">
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" step="0.01" name="precio_compra[]" class="form-control" placeholder="Precio Unit.">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-danger w-100 btn-quitar">✕</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <button type="button" id="btn-agregar" class="btn btn-secondary btn-sm">+ Agregar Producto</button>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-success">✅ Guardar Pedido</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <h4>Órdenes de Compra</h4>
+    <div class="table-responsive" id="area-impresion">
+        <table class="table table-striped table-bordered" id="tabla-pedidos">
+            <thead class="table-dark">
+                <tr>
+                    <th>N°</th>
+                    <th>Fecha</th>
+                    <th>Proveedor</th>
+                    <th>Detalle (Producto / Cantidad)</th>
+                    <th>Total (Bs)</th>
+                    <th>Estado</th>
+                    <th class="no-imprimir">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpo-pedidos">
+                {% for p in pedidos %}
+                <tr data-fecha="{{ p.fecha_pedido.strftime('%Y-%m-%d') }}" data-total="{{ p.total_pedido }}">
+                    <td><strong>{{ p.id_pedido }}</strong></td>
+                    <td>{{ p.fecha_pedido.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ p.proveedor.nombre_proveedor }}</td>
+                    <td>
+                        {% if p.detalles %}
+                            {% for d in p.detalles %}
+                                <div class="small">• {{ d.producto.nombre_producto }} × {{ d.cantidad }}</div>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted small">Sin detalle</span>
+                        {% endif %}
+                    </td>
+                    <td class="col-total"><strong>Bs {{ "%.2f"|format(p.total_pedido) }}</strong></td>
+                    <td>
+                        {% if p.estado_pedido == 'Pendiente' %}
+                            <span class="badge bg-warning text-dark">Pendiente</span>
+                        {% elif p.estado_pedido == 'Recibido' %}
+                            <span class="badge bg-success">Recibido</span>
+                        {% else %}
+                            <span class="badge bg-danger">Cancelado</span>
+                        {% endif %}
+                    </td>
+                    <td class="no-imprimir">
+                        {% if p.estado_pedido == 'Pendiente' %}
+                        <form action="{{ url_for('compras.recibir_pedido', id_pedido=p.id_pedido) }}" method="POST" style="display:inline;"
+                              onsubmit="return confirm('¿Marcar como recibido?');">
+                            <button type="submit" class="btn btn-sm btn-success">✓ Recibir</button>
+                        </form>
+                        {% endif %}
+                        <form action="{{ url_for('compras.eliminar_pedido', id_pedido=p.id_pedido) }}" method="POST" style="display:inline;"
+                              onsubmit="return confirm('¿Seguro que quieres eliminar este pedido?');">
+                            <button type="submit" class="btn btn-sm btn-danger">🗑️ Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">No hay pedidos registrados</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ✅ Total dinámico -->
+    <div class="total-general" id="total-seccion">
+        💰 Total General: Bs <span id="total-valor">0.00</span>
+    </div>
+
+    <a href="/menu" class="btn btn-secondary mt-3">← Volver al Menú</a>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    function obtenerFechaActual() {
+        const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+        return new Date().toLocaleDateString('es-BO', opciones);
+    }
+
+    // ✅ Calcular total de filas visibles
+    function calcularTotalVisible() {
+        let total = 0;
+        const filas = document.querySelectorAll('#cuerpo-pedidos tr');
+        filas.forEach(fila => {
+            if (fila.style.display !== 'none' && fila.hasAttribute('data-total')) {
+                total += parseFloat(fila.getAttribute('data-total')) || 0;
+            }
+        });
+        return total;
+    }
+
+    // ✅ Actualizar el total en pantalla
+    function actualizarTotalUI() {
+        const total = calcularTotalVisible();
+        document.getElementById('total-valor').textContent = total.toFixed(2);
+    }
+
+    function imprimirLista() {
+        document.getElementById('fecha-texto').textContent = obtenerFechaActual();
+        const filas = document.querySelectorAll('#cuerpo-pedidos tr');
+        filas.forEach(fila => fila.style.display = '');
+        actualizarTotalUI();
+        window.print();
+    }
+
+    function descargarPorFecha() {
+        const fechaInicio = document.getElementById('fecha-inicio').value;
+        const fechaFin = document.getElementById('fecha-fin').value;
+        
+        if (!fechaInicio || !fechaFin) {
+            alert('⚠️ Por favor selecciona ambas fechas: Inicio y Fin');
+            return;
+        }
+        if (fechaInicio > fechaFin) {
+            alert('⚠️ La Fecha Inicio no puede ser mayor que la Fecha Fin');
+            return;
+        }
+
+        document.getElementById('fecha-texto').textContent = obtenerFechaActual();
+        const filas = document.querySelectorAll('#cuerpo-pedidos tr');
+        filas.forEach(fila => {
+            const filaFecha = fila.getAttribute('data-fecha');
+            fila.style.display = (filaFecha >= fechaInicio && filaFecha <= fechaFin) ? '' : 'none';
+        });
+        
+        actualizarTotalUI(); // ✅ Solo total del rango seleccionado
+        window.print();
+    }
+
+    // Cargar total completo al iniciar
+    actualizarTotalUI();
+
+    document.getElementById('btn-descargar-rango').addEventListener('click', descargarPorFecha);
+    document.getElementById('btn-descargar-todo').addEventListener('click', imprimirLista);
+
+    const btnAgregar = document.getElementById('btn-agregar');
+    if (btnAgregar) {
+        btnAgregar.addEventListener('click', function() {
+            const container = document.getElementById('items-pedido');
+            const firstItem = container.querySelector('.item-pedido');
+            const newItem = firstItem.cloneNode(true);
+            newItem.querySelectorAll('input, select').forEach(el => el.value = '');
+            container.appendChild(newItem);
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('btn-quitar')) {
+            const items = document.querySelectorAll('.item-pedido');
+            if (items.length > 1) {
+                e.target.closest('.item-pedido').remove();
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

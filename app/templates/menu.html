@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+{% set mostrar_sidebar = true %}
+{% set seccion_actual = 'inicio' %}
+
+{% block titulo_pagina %}Panel de Control{% endblock %}
+
+{% block contenido %}
+
+<style>
+    :root {
+        --azul-primario: #2563EB;
+        --azul-claro: #3B82F6;
+        --verde-exito: #059669;
+        --verde-claro: #10B981;
+        --naranja-aviso: #F97316;
+        --amarillo-claro: #FBBF24;
+        --rojo-peligro: #DC2626;
+        --rojo-claro: #EF4444;
+        --negro: #000000;
+        --negro-suave: #111111;
+        --gris-texto: #333333;
+        --gris-claro: #F1F5F9;
+        --fondo-pagina: #F0F4F8;
+        --sombra-suave: 0 2px 8px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+        --sombra-hover: 0 8px 24px rgba(37, 99, 235, 0.15);
+        --borde-radio: 16px;
+        --borde-grosor: 2px;
+    }
+
+    body { background-color: var(--fondo-pagina); }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+    }
+
+    .page-header h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--negro);
+        margin: 0;
+    }
+
+    .page-header p {
+        color: var(--gris-texto);
+        margin: 6px 0 0 0;
+        font-size: 0.95rem;
+    }
+
+    .user-badge {
+        background: linear-gradient(135deg, #ffffff, #F8FAFC);
+        padding: 10px 20px;
+        border-radius: 50px;
+        box-shadow: var(--sombra-suave);
+        font-weight: 600;
+        color: var(--negro);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 2px solid var(--negro);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: var(--borde-radio);
+        padding: 28px 24px;
+        box-shadow: var(--sombra-suave);
+        transition: all 0.3s ease;
+        border: 2px solid var(--negro) !important;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        opacity: 1;
+    }
+
+    .stat-card.ventas::before { background: linear-gradient(90deg, var(--azul-primario), var(--azul-claro)); }
+    .stat-card.compras::before { background: linear-gradient(90deg, var(--verde-exito), var(--verde-claro)); }
+    .stat-card.productos::before { background: linear-gradient(90deg, var(--naranja-aviso), var(--amarillo-claro)); }
+    .stat-card.alertas::before { background: linear-gradient(90deg, var(--rojo-peligro), var(--rojo-claro)); }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--sombra-hover);
+    }
+
+    .stat-card .icon-box {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-bottom: 16px;
+        border: 2px solid var(--negro);
+    }
+
+    .stat-card h5 {
+        font-size: 0.9rem;
+        color: var(--negro-suave);
+        font-weight: 600;
+        margin: 0 0 8px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-card .value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .ventas .icon-box { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); color: var(--azul-primario); }
+    .ventas .value { color: var(--azul-primario); }
+
+    .compras .icon-box { background: linear-gradient(135deg, #D1FAE5, #A7F3D0); color: var(--verde-exito); }
+    .compras .value { color: var(--verde-exito); }
+
+    .productos .icon-box { background: linear-gradient(135deg, #FED7AA, #FDBA74); color: var(--naranja-aviso); }
+    .productos .value { color: var(--naranja-aviso); }
+
+    .alertas .icon-box { background: linear-gradient(135deg, #FEE2E2, #FECACA); color: var(--rojo-peligro); }
+    .alertas .value { color: var(--rojo-peligro); }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .panel-card {
+        background: white;
+        border-radius: var(--borde-radio);
+        padding: 28px;
+        box-shadow: var(--sombra-suave);
+        border: 2px solid var(--negro) !important;
+        transition: transform 0.2s ease;
+    }
+
+    .panel-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .panel-card h4 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--negro);
+        margin: 0 0 20px 0;
+        padding-bottom: 14px;
+        border-bottom: 2px solid var(--negro);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chart-placeholder {
+        height: 240px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-around;
+        padding: 0 20px;
+        border-bottom: 2px solid var(--negro);
+        position: relative;
+    }
+
+    .chart-bar-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .chart-bar {
+        width: 40px;
+        background: linear-gradient(to top, var(--azul-primario), #60A5FA);
+        border-radius: 8px 8px 4px 4px;
+        transition: all 0.3s ease;
+        border: 2px solid var(--negro);
+    }
+
+    .chart-bar:hover {
+        filter: brightness(1.15);
+        transform: scaleY(1.05);
+        transform-origin: bottom;
+    }
+
+    .chart-label {
+        font-size: 0.8rem;
+        color: var(--negro-suave);
+        font-weight: 600;
+    }
+
+    .table-custom {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table-custom th {
+        text-align: left;
+        padding: 14px 16px;
+        font-size: 0.85rem;
+        color: var(--negro);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid var(--negro);
+        background: #FAFCFE;
+    }
+
+    .table-custom td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--negro);
+        font-size: 0.9rem;
+        color: var(--negro);
+    }
+
+    .table-custom tr:last-child td { border-bottom: none; }
+    .table-custom tr:hover td { background: #F8FAFC; }
+
+    .estado-critico {
+        background: linear-gradient(135deg, #FEE2E2, #FECACA);
+        color: #B91C1C;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-block;
+        border: 1px solid var(--negro);
+    }
+
+    .estado-bajo {
+        background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+        color: #B45309;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-block;
+        border: 1px solid var(--negro);
+    }
+
+    .estado-normal {
+        background: linear-gradient(135deg, #D1FAE5, #A7F3D0);
+        color: #047857;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-block;
+        border: 1px solid var(--negro);
+    }
+
+    .bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    .alert-section { margin-bottom: 28px; }
+
+    .text-center { text-align: center; }
+    .text-muted { color: var(--negro-suave); }
+    .py-3 { padding: 16px 0; }
+
+    @media (max-width: 992px) {
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        .dashboard-grid { grid-template-columns: 1fr; }
+        .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 576px) {
+        .stats-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<!-- Encabezado -->
+<div class="page-header">
+    <div>
+        <h2>Bienvenido, {{ session.get('usuario_nombre', 'Usuario') }} 👋</h2>
+        <p>Ferretería Construye Bien — Panel de Control</p>
+    </div>
+    <div class="user-badge">
+        <span>👤</span>
+        {% set rol_id = session.get('rol_id') %}
+        {% if rol_id == 1 %}
+            <span>Administrador</span>
+        {% elif rol_id == 2 %}
+            <span>Cajero</span>
+        {% elif rol_id == 3 %}
+            <span>Almacenador</span>
+        {% elif rol_id == 4 %}
+            <span>Supervisor</span>
+        {% else %}
+            <span>Usuario</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Alerta de stock bajo -->
+{% if productos_bajos > 0 %}
+<div class="alert-section">
+    <div class="alert alert-warning alert-dismissible fade show" role="alert" style="border-radius: 12px; border-left: 4px solid #F59E0B;">
+        ⚠️ <strong>Aviso:</strong> Hay <strong>{{ productos_bajos }}</strong> productos con stock bajo.
+        <a href="/reportes/stock-bajo" class="alert-link" style="font-weight: 600;">Ver detalles</a>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+</div>
+{% endif %}
+
+<!-- Tarjetas de Estadísticas -->
+<div class="stats-grid">
+    <div class="stat-card ventas">
+        <div class="icon-box">💰</div>
+        <h5>Ventas Hoy</h5>
+        <div class="value">Bs {{ "%.2f"|format(ventas_hoy) }}</div>
+    </div>
+    <div class="stat-card compras">
+        <div class="icon-box">📦</div>
+        <h5>Total Compras</h5>
+        <div class="value">Bs {{ "%.2f"|format(total_compras) }}</div>
+    </div>
+    <div class="stat-card productos">
+        <div class="icon-box">🏷️</div>
+        <h5>Productos</h5>
+        <div class="value">{{ total_productos }}</div>
+    </div>
+    <div class="stat-card alertas">
+        <div class="icon-box">⚠️</div>
+        <h5>Stock Bajo</h5>
+        <div class="value">{{ productos_bajos }}</div>
+    </div>
+</div>
+
+<!-- Gráfico y Productos por Reponer -->
+<div class="dashboard-grid">
+    <div class="panel-card">
+        <h4>📈 Ventas últimos 7 días</h4>
+        <div class="chart-placeholder">
+            {% for nombre in dias_nombres %}
+            <div class="chart-bar-wrapper">
+                {% set valor = ventas_valores[loop.index0] %}
+                {% set altura = (valor / max_valor * 140)|int if valor > 0 else 20 %}
+                <div class="chart-bar" style="height: {{ altura }}px;" title="Bs {{ '%.2f'|format(valor) }}"></div>
+                <span class="chart-label">{{ nombre }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <h4>📋 Productos por reponer</h4>
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th style="text-align: right;">Stock Actual</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if productos_reponer %}
+                    {% for prod in productos_reponer %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ prod.nombre_producto }}</td>
+                        <td style="text-align: right; font-weight: 700; color: var(--naranja-aviso);">{{ prod.stock }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="2" class="text-center text-muted py-3">✅ Todo está en orden</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tablas inferiores -->
+<div class="bottom-grid">
+    <div class="panel-card">
+        <h4>🏆 Productos más vendidos</h4>
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Producto</th>
+                    <th style="text-align: right;">Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if productos_mas_vendidos %}
+                    {% for item in productos_mas_vendidos %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--azul-primario);">{{ loop.index }}</td>
+                        <td style="font-weight: 500;">{{ item.nombre_producto }}</td>
+                        <td style="text-align: right; font-weight: 700; color: var(--verde-exito);">{{ item.total_vendido }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-3">📋 Aún no hay ventas registradas</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel-card">
+        <h4>📊 Estado de Stock</h4>
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th style="text-align: right;">Stock</th>
+                    <th style="text-align: center;">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if productos_bajos_lista %}
+                    {% for prod in productos_bajos_lista %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ prod.nombre_producto }}</td>
+                        <td style="text-align: right; font-weight: 700;">{{ prod.stock }}</td>
+                        <td style="text-align: center;">
+                            {% set porcentaje = prod.stock / prod.stock_minimo if prod.stock_minimo > 0 else 0 %}
+                            {% if porcentaje <= 0.5 %}
+                                <span class="estado-critico">🔴 Crítico</span>
+                            {% elif porcentaje <= 1 %}
+                                <span class="estado-bajo">🟡 Bajo</span>
+                            {% else %}
+                                <span class="estado-normal">🟢 Normal</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-3">✅ Sin alertas de stock</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

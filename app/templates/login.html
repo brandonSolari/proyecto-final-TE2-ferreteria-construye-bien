@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block contenido_login %}
+<style>
+    .login-page {
+        background: linear-gradient(to right, rgba(15, 43, 72, 0.92) 42%, rgba(15, 43, 72, 0.35) 42%), 
+                    url('{{ url_for("static", filename="imagenes/construccion.png") }}') no-repeat center center;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .login-page::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 42%;
+        width: 1px;
+        height: 100%;
+        background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.15), transparent);
+    }
+
+    .login-left {
+        position: absolute;
+        left: 5%;
+        width: 34%;
+        color: white;
+    }
+
+    .login-logo {
+        margin-bottom: 30px;
+    }
+
+    .login-logo img {
+        height: 185px;
+        margin-bottom: 28px;
+    }
+
+    .login-logo h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+    }
+
+    .login-logo h1 span {
+        color: var(--naranja);
+    }
+
+    .login-logo .slogan {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--naranja);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+
+    .login-logo .subtitulo {
+        font-size: 1rem;
+        opacity: 0.75;
+        margin-bottom: 15px;
+    }
+
+    .login-logo .descripcion {
+        font-size: 0.95rem;
+        opacity: 0.65;
+        line-height: 1.7;
+    }
+
+    .login-features {
+        margin-top: 45px;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+        font-size: 0.98rem;
+        opacity: 0.85;
+        transition: opacity 0.3s;
+    }
+
+    .feature-item:hover {
+        opacity: 1;
+    }
+
+    .feature-item i {
+        color: var(--naranja);
+        font-size: 1.25rem;
+    }
+
+    .login-card {
+        position: absolute;
+        right: 6%;
+        background: white;
+        padding: 48px 42px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        width: 100%;
+        max-width: 410px;
+        animation: cardFadeIn 0.6s ease-out;
+    }
+
+    @keyframes cardFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .login-card h2 {
+        text-align: center;
+        color: var(--azul-oscuro);
+        font-weight: 700;
+        font-size: 1.75rem;
+        margin-bottom: 8px;
+    }
+
+    .login-card .subtitulo {
+        text-align: center;
+        color: #8892a0;
+        font-size: 0.95rem;
+        margin-bottom: 32px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #374151;
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-label i {
+        font-size: 0.85rem;
+        color: var(--naranja);
+    }
+
+    .form-control {
+        border-radius: 10px;
+        border: 1.5px solid #e5e7eb;
+        padding: 13px 16px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .form-control:focus {
+        border-color: var(--naranja);
+        box-shadow: 0 0 0 4px rgba(247, 148, 30, 0.12);
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: #9ca3af;
+    }
+
+    .btn-login {
+        background: linear-gradient(135deg, #F7941E 0%, #E67E00 100%);
+        border: none;
+        color: white;
+        padding: 14px;
+        border-radius: 10px;
+        width: 100%;
+        font-weight: 600;
+        font-size: 1rem;
+        letter-spacing: 0.3px;
+        transition: all 0.3s ease;
+        margin-top: 8px;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(247, 148, 30, 0.35);
+    }
+
+    .btn-login:active {
+        transform: translateY(0);
+    }
+
+    .copyright {
+        text-align: center;
+        margin-top: 28px;
+        font-size: 0.8rem;
+        color: #9ca3af;
+    }
+
+    .alert {
+        border-radius: 10px;
+        margin-bottom: 24px;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 992px) {
+        .login-page {
+            background: var(--azul-oscuro);
+            justify-content: center;
+            padding: 30px 20px;
+        }
+        .login-page::before {
+            display: none;
+        }
+        .login-left {
+            display: none;
+        }
+        .login-card {
+            position: relative;
+            right: auto;
+            border-radius: 16px;
+        }
+    }
+</style>
+
+<div class="login-page">
+    <div class="login-left">
+        <div class="login-logo">
+            <img src="{{ url_for('static', filename='imagenes/logoCnstruyeBien.png') }}" alt="ConstruyeBien">
+            <h1>Construye<span>Bien</span></h1>
+
+            <p class="slogan">CONSTRUYE TUS PROYECTOS CON CALIDAD</p>
+
+            <p class="subtitulo">Ferretería y Construcción</p>
+            <p class="descripcion">Sistema de Gestión Integral diseñado para optimizar tus procesos de compra, venta e inventario.</p>
+        </div>
+
+        <div class="login-features">
+            <div class="feature-item">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Control de inventario en tiempo real</span>
+            </div>
+            <div class="feature-item">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Gestión de compras y proveedores</span>
+            </div>
+            <div class="feature-item">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Ventas rápidas y reportes claros</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-card">
+        <h2>Bienvenido</h2>
+        <p class="subtitulo">Accede con tus credenciales</p>
+
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for categoria, mensaje in mensajes %}
+                    <div class="alert alert-{{ 'danger' if categoria == 'error' else 'success' }}" role="alert">
+                        {{ mensaje }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label class="form-label"><i class="bi bi-person"></i> Usuario / Correo</label>
+                <input type="text" name="correo" class="form-control" placeholder="tu@correo.com" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="bi bi-lock"></i> Contraseña</label>
+                <input type="password" name="contraseña" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-login">INGRESAR AL SISTEMA</button>
+        </form>
+
+        <div class="copyright">
+            © 2026 ConstruyeBien — Todos los derechos reservados
+        </div>
+    </div>
+</div>
+{% endblock %}

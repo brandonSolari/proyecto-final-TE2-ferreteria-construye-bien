@@ -1,0 +1,82 @@
+/* ===== Estilos Generales del Sistema ===== */
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Tarjetas */
+.card {
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    border: none;
+}
+
+.card-header {
+    font-weight: 600;
+}
+
+/* Botones */
+.btn {
+    border-radius: 6px;
+}
+
+.btn-lg {
+    padding: 12px 24px;
+    font-size: 16px;
+}
+
+/* Tablas */
+.table {
+    background-color: #ffffff;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.table th {
+    border: none;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* Alertas de stock bajo */
+.table-danger td {
+    background-color: #f8d7da !important;
+}
+
+/* Formularios */
+.form-control, .form-select {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* Navegación */
+.navbar {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Espaciado */
+.container {
+    max-width: 1200px;
+}
+
+h2 {
+    color: #212529;
+    font-weight: 600;
+}
+
+/* Pie de página opcional */
+.footer {
+    margin-top: 40px;
+    padding: 20px;
+    text-align: center;
+    color: #6c757d;
+    font-size: 14px;
+}

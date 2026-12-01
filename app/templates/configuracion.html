@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% set mostrar_sidebar = true %}
+{% set seccion_actual = 'configuracion' %}
+
+{% block contenido %}
+<style>
+    /* ===== BORDES NEGROS - PÁGINA DE CONFIGURACIÓN ===== */
+    
+    /* Tarjetas con borde negro */
+    .card {
+        border: 2px solid #000000 !important;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-bottom: 2px solid #000000 !important;
+    }
+
+    /* Inputs, selects y textarea con borde negro */
+    .form-control,
+    .form-select,
+    textarea.form-control {
+        border: 1px solid #000000 !important;
+    }
+
+    /* Caja de bloqueo del sistema */
+    .border.rounded {
+        border: 2px solid #000000 !important;
+    }
+
+    /* Alertas con borde negro */
+    .alert {
+        border: 2px solid #000000 !important;
+    }
+
+    /* Línea divisoria */
+    hr {
+        border-color: #000000;
+    }
+
+    /* Etiquetas más legibles */
+    .form-label {
+        font-weight: 600;
+        color: #000000;
+    }
+</style>
+
+<div class="container mt-4">
+    <h2>⚙️ Configuración del Sistema</h2>
+    <p class="text-muted">Administra los datos de tu empresa y la seguridad del sistema</p>
+    <hr>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, mensaje in mensajes %}
+                <div class="alert alert-{{ 'success' if categoria == 'success' else 'danger' if categoria == 'danger' else 'warning' }} alert-dismissible fade show" role="alert">
+                    {{ mensaje }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <!-- Datos de la Empresa -->
+        <div class="col-md-5 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🏢 Datos de la Empresa</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('configuracion.guardar_empresa') }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nombre de la Empresa *</label>
+                            <input type="text" name="nombre_empresa" class="form-control" value="{{ config.nombre_empresa }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Dirección</label>
+                            <input type="text" name="direccion" class="form-control" value="{{ config.direccion }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Teléfono</label>
+                            <input type="text" name="telefono" class="form-control" value="{{ config.telefono }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Correo de contacto</label>
+                            <input type="email" name="correo" class="form-control" value="{{ config.correo }}">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Moneda</label>
+                            <select name="moneda" class="form-select">
+                                <option value="Bs" {% if config.moneda == 'Bs' %}selected{% endif %}>Bolivianos (Bs)</option>
+                                <option value="$" {% if config.moneda == '$' %}selected{% endif %}>Dólares ($)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">💾 Guardar Cambios</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seguridad del Sistema -->
+        <div class="col-md-7 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">🔒 Seguridad del Sistema</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Bloqueo del Sistema -->
+                    <div class="mb-4 p-3 border rounded bg-light">
+                        <h6 class="fw-bold">🚧 Bloquear Sistema Completo</h6>
+                        <p class="text-muted small mb-2">Úsalo para mantenimiento. Los usuarios no podrán ingresar.</p>
+                        
+                        {% if config.bloqueo_sistema %}
+                            <div class="alert alert-danger mb-2">
+                                <strong>🔒 Sistema BLOQUEADO</strong>
+                            </div>
+                            <form method="POST" action="{{ url_for('configuracion.bloquear_sistema') }}">
+                                <button type="submit" class="btn btn-success w-100">🔓 Desbloquear Sistema</button>
+                            </form>
+                        {% else %}
+                            <div class="alert alert-light border mb-2">
+                                <strong>✅ Sistema DISPONIBLE</strong>
+                            </div>
+                            <form method="POST" action="{{ url_for('configuracion.bloquear_sistema') }}">
+                                <div class="mb-2">
+                                    <label class="form-label small">Mensaje para usuarios:</label>
+                                    <textarea name="mensaje_mantenimiento" class="form-control" rows="2">{{ config.mantenimiento_texto }}</textarea>
+                                </div>
+                                <button type="submit" class="btn btn-danger w-100">🚧 Bloquear Sistema</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Cambiar Contraseña -->
+                    <h6 class="fw-bold mt-4">🔐 Cambiar Mi Contraseña</h6>
+                    <form method="POST" action="{{ url_for('configuracion.cambiar_clave') }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Contraseña Actual *</label>
+                                <input type="password" name="clave_actual" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Nueva Contraseña *</label>
+                                <input type="password" name="nueva_clave" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Confirmar Nueva Contraseña *</label>
+                            <input type="password" name="confirmar_clave" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">🔑 Actualizar Contraseña</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="{{ url_for('dashboard.menu') }}" class="btn btn-secondary mt-2">← Volver al Menú</a>
+</div>
+{% endblock %}

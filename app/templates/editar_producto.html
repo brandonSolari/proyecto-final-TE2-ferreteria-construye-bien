@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% set mostrar_sidebar = true %}
+{% set seccion_actual = 'productos' %}
+
+{% block titulo_pagina %}Editar Producto{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4">✏️ Editar Producto</h2>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, mensaje in mensajes %}
+                <div class="alert alert-{{ 'success' if categoria == 'success' else 'danger' }} alert-dismissible fade show" role="alert">
+                    {{ mensaje }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Modificar datos del producto</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Código</label>
+                        <input type="text" name="codigo" class="form-control" value="{{ producto.codigo }}" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="nombre_producto" class="form-control" value="{{ producto.nombre_producto }}" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Marca</label>
+                        <input type="text" name="marca" class="form-control" value="{{ producto.marca or '' }}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Categoría</label>
+                        <select name="id_categoria" class="form-select" required>
+                            {% for c in categorias %}
+                            <option value="{{ c.id_categoria }}" {{ 'selected' if c.id_categoria == producto.id_categoria else '' }}>{{ c.nombre_categoria }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Unidad</label>
+                        <select name="id_unidad_medida" class="form-select" required>
+                            {% for u in unidades %}
+                            <option value="{{ u.id_unidad_medida }}" {{ 'selected' if u.id_unidad_medida == producto.id_unidad_medida else '' }}>{{ u.nombre_unidad }} ({{ u.abreviatura }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Precio compra (Bs)</label>
+                        <input type="number" step="0.01" min="0" name="precio_compra" class="form-control" value="{{ producto.precio_compra }}" required>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Precio venta (Bs)</label>
+                        <input type="number" step="0.01" min="0" name="precio_venta" class="form-control" value="{{ producto.precio_venta }}" required>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Stock</label>
+                        <input type="number" min="0" name="stock" class="form-control" value="{{ producto.stock }}" required>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Stock mínimo</label>
+                        <input type="number" min="0" name="stock_minimo" class="form-control" value="{{ producto.stock_minimo }}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea name="descripcion" class="form-control" rows="2">{{ producto.descripcion or '' }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+                <a href="{{ url_for('productos.productos') }}" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% set mostrar_sidebar = true %}
+{% set seccion_actual = 'usuarios' %}
+
+{% block titulo_pagina %}Gestión de Usuarios{% endblock %}
+
+{% block contenido %}
+<style>
+    /* ===== BORDES NEGROS - PÁGINA DE USUARIOS ===== */
+    
+    /* Tarjeta del formulario */
+    .card {
+        border: 2px solid #000000 !important;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-bottom: 2px solid #000000 !important;
+    }
+
+    /* Inputs y selects con borde negro */
+    .form-control,
+    .form-select {
+        border: 1px solid #000000 !important;
+    }
+
+    /* Tabla con bordes negros */
+    .table-bordered {
+        border: 2px solid #000000 !important;
+    }
+
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid #000000 !important;
+    }
+
+    .table-bordered thead th {
+        border-bottom: 2px solid #000000 !important;
+    }
+
+    /* Alertas con borde negro */
+    .alert {
+        border: 2px solid #000000 !important;
+    }
+
+    /* Línea divisoria */
+    hr {
+        border-color: #000000;
+    }
+
+    /* Etiquetas más legibles */
+    .form-label {
+        font-weight: 600;
+        color: #000000;
+    }
+</style>
+
+<div class="container mt-4">
+    <h2>👤 Gestión de Usuarios</h2>
+    <hr>
+    
+    <!-- Mensajes Flash -->
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+        {% for categoria, mensaje in mensajes %}
+          <div class="alert alert-{{ 'success' if categoria == 'success' else 'danger' }} alert-dismissible fade show" role="alert">
+            {{ mensaje }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Formulario: Agregar / Editar Usuario -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0" id="titulo-form">➕ Agregar Nuevo Usuario</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="/usuarios/guardar" id="form-usuario" class="row g-3">
+                <input type="hidden" name="id_usuario" id="id_usuario">
+                
+                <div class="col-md-4">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Apellido</label>
+                    <input type="text" name="apellidos_usuario" id="apellidos_usuario" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Correo Electrónico</label>
+                    <input type="email" name="correo_usuario" id="correo_usuario" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" name="contraseña" id="contraseña" class="form-control">
+                    <small class="text-muted">Dejar vacío si no desea cambiarla</small>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Rol</label>
+                    <select name="id_rol" class="form-select" required>
+                        <option value="">-- Seleccionar Rol --</option>
+                        {% for rol in roles %}
+                        <option value="{{ rol.id_rol }}">{{ rol.nombre_rol }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-success">✅ Guardar</button>
+                    <button type="reset" class="btn btn-secondary" onclick="cancelarEdicion()">↩️ Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Usuarios -->
+    <h4>Lista de Usuarios</h4>
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nombre Completo</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td>{{ u.nombre_usuario }} {{ u.apellidos_usuario }}</td>
+                    <td>{{ u.correo_usuario }}</td>
+                    <td>{{ u.rol.nombre_rol if u.rol else '-' }}</td>
+                    <td>
+                        {% if u.activo %}
+                            <span class="badge bg-success">Activo</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button type="button" 
+                                class="btn btn-sm btn-warning"
+                                onclick="editarUsuario({{ u.id_usuario }}, '{{ u.nombre_usuario }}', '{{ u.apellidos_usuario }}', '{{ u.correo_usuario }}', {{ u.id_rol }})">
+                            ✏️ Editar
+                        </button>
+                        
+                        {% if u.activo and u.id_usuario != session.get('usuario_id') %}
+                        <form action="{{ url_for('usuarios.desactivar_usuario', id_usuario=u.id_usuario) }}" 
+                              method="post" style="display:inline"
+                              onsubmit="return confirm('¿Desactivar este usuario? Ya no podrá ingresar al sistema.')">
+                            <button type="submit" class="btn btn-sm btn-secondary ms-1">
+                                ⛔ Desactivar
+                            </button>
+                        </form>
+                        {% elif not u.activo %}
+                        <form action="{{ url_for('usuarios.activar_usuario', id_usuario=u.id_usuario) }}" 
+                              method="post" style="display:inline"
+                              onsubmit="return confirm('¿Activar este usuario? Podrá ingresar al sistema nuevamente.')">
+                            <button type="submit" class="btn btn-sm btn-success ms-1">
+                                ✅ Activar
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No hay usuarios registrados</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="/menu" class="btn btn-secondary mt-3">← Volver al Menú</a>
+</div>
+
+<script>
+function editarUsuario(id, nombre, apellidos, correo, idRol) {
+    document.getElementById('titulo-form').textContent = '✏️ Editar Usuario';
+    document.getElementById('id_usuario').value = id;
+    document.getElementById('nombre_usuario').value = nombre;
+    document.getElementById('apellidos_usuario').value = apellidos;
+    document.getElementById('correo_usuario').value = correo;
+    document.getElementById('contraseña').value = '';
+    document.querySelector('select[name="id_rol"]').value = idRol;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelarEdicion() {
+    document.getElementById('titulo-form').textContent = '➕ Agregar Nuevo Usuario';
+    document.getElementById('id_usuario').value = '';
+}
+</script>
+{% endblock %}

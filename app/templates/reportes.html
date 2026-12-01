@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% set mostrar_sidebar = true %}
+{% set seccion_actual = 'reportes' %}
+
+{% block titulo_pagina %}Reportes{% endblock %}
+
+{% block contenido %}
+<style>
+    /* ===== BORDES NEGROS - PÁGINA DE REPORTES ===== */
+    
+    /* Tarjetas con borde negro */
+    .card {
+        border: 2px solid #000000 !important;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-bottom: 2px solid #000000 !important;
+    }
+
+    /* Inputs con borde negro */
+    .form-control {
+        border: 1px solid #000000 !important;
+    }
+
+    /* Tabla con bordes negros */
+    .table-bordered {
+        border: 2px solid #000000 !important;
+    }
+
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid #000000 !important;
+    }
+
+    .table-bordered thead th {
+        border-bottom: 2px solid #000000 !important;
+    }
+
+    /* Alertas con borde negro */
+    .alert {
+        border: 2px solid #000000 !important;
+    }
+
+    /* Línea divisoria */
+    hr {
+        border-color: #000000;
+    }
+
+    /* Etiquetas más legibles */
+    .form-label {
+        font-weight: 600;
+        color: #000000;
+    }
+</style>
+
+<div class="container mt-4">
+    <h2>📊 Generación de Reportes</h2>
+    <hr>
+
+    <!-- Tarjetas de Reportes -->
+    <div class="row">
+        <!-- Reporte de Ventas -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">💰 Reporte de Ventas</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Resumen de ventas realizadas por período.</p>
+                    <form method="GET" action="/reportes/ventas" class="mb-3" target="_blank">
+                        <div class="mb-2">
+                            <label class="form-label">Fecha Inicio</label>
+                            <input type="date" class="form-control" name="fecha_inicio" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha Fin</label>
+                            <input type="date" class="form-control" name="fecha_fin" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Generar Reporte</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos con Stock Bajo -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">⚠️ Stock Bajo</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Lista de productos por reponer.</p>
+                    {% if productos_bajos %}
+                    <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Stock</th>
+                                    <th>Mín.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in productos_bajos %}
+                                <tr>
+                                    <td>{{ p.nombre_producto }}</td>
+                                    <td class="text-danger fw-bold">{{ p.stock }}</td>
+                                    <td>{{ p.stock_minimo }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success">
+                        ✅ Todos los productos tienen stock suficiente.
+                    </div>
+                    {% endif %}
+                    <form action="/reportes/stock-bajo" method="GET" target="_blank">
+                        <button type="submit" class="btn btn-warning w-100 mt-2">Imprimir Lista</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial de Compras -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">📦 Historial de Compras</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Compras realizadas a proveedores.</p>
+                    <form method="GET" action="/reportes/compras" class="mb-3" target="_blank">
+                        <div class="mb-2">
+                            <label class="form-label">Mes / Año</label>
+                            <input type="month" class="form-control" name="mes" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Generar Reporte</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="/menu" class="btn btn-secondary mt-2">← Volver al Menú</a>
+</div>
+{% endblock %}

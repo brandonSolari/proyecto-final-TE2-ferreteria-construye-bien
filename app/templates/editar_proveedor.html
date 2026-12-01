@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% set mostrar_sidebar = true %}
+{% set seccion_actual = 'proveedores' %}
+
+{% block titulo_pagina %}Editar Proveedor{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4">✏️ Editar Proveedor</h2>
+    
+    <!-- Mensajes flash -->
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, mensaje in mensajes %}
+                <div class="alert alert-{{ 'success' if categoria == 'success' else 'danger' }} alert-dismissible fade show" role="alert">
+                    {{ mensaje }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Modificar Datos</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">NIT / CI</label>
+                        <input type="text" class="form-control" name="nit" value="{{ proveedor.nit_proveedor }}" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Nombre / Razón Social</label>
+                        <input type="text" class="form-control" name="nombre" value="{{ proveedor.nombre_proveedor }}" required>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Tipo</label>
+                        <input type="text" class="form-control" name="tipo" value="{{ proveedor.tipo_proveedor or '' }}" placeholder="Ej. Materiales">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Teléfono</label>
+                        <input type="text" class="form-control" name="telefono" value="{{ proveedor.telefono_proveedor or '' }}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Dirección</label>
+                        <input type="text" class="form-control" name="direccion" value="{{ proveedor.direccion_proveedor or '' }}">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+                <a href="/proveedores" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% set mostrar_sidebar = true %}
+{% set seccion_actual = 'ventas' %}
+
+{% block titulo_pagina %}Punto de Venta{% endblock %}
+
+{% block contenido %}
+<style>
+    /* ===== MEJORAS DE BORDES NEGROS ===== */
+    
+    /* Tarjetas con borde negro */
+    .card {
+        border: 2px solid #000000 !important;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-bottom: 2px solid #000000 !important;
+    }
+
+    /* Tablas con bordes negros */
+    .table-bordered {
+        border: 2px solid #000000 !important;
+    }
+
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid #000000 !important;
+    }
+
+    .table-bordered thead th {
+        border-bottom: 2px solid #000000 !important;
+    }
+
+    /* Tabla historial de ventas */
+    .table-sm th,
+    .table-sm td {
+        border: 1px solid #000000 !important;
+    }
+
+    .table-sm thead th {
+        border-bottom: 2px solid #000000 !important;
+    }
+
+    /* Inputs y selects con borde negro */
+    .form-control,
+    .form-select {
+        border: 1px solid #000000 !important;
+    }
+
+    /* Filas del total */
+    .table-secondary th,
+    .table-secondary td {
+        border-top: 2px solid #000000 !important;
+    }
+</style>
+
+<div class="container mt-4">
+    <h2>💰 Punto de Venta</h2>
+    <hr style="border-color: #000000;">
+    
+    <!-- Mensajes flash -->
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+        {% for categoria, mensaje in mensajes %}
+          <div class="alert alert-{{ 'success' if categoria == 'success' else 'danger' }} alert-dismissible fade show" role="alert" style="border: 2px solid #000000;">
+            {{ mensaje }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    
+    <!-- Formulario Registrar Venta -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <span>Registrar Nueva Venta</span>
+            <button type="button" class="btn btn-light btn-sm" onclick="agregarFila()">➕ Agregar Producto</button>
+        </div>
+        <div class="card-body">
+            <form method="POST" id="formVenta">
+                <!-- Datos del Cliente -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">CI / NIT Cliente *</label>
+                        <input type="text" name="ci_cliente" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Nombre del Cliente *</label>
+                        <input type="text" name="nombre_cliente" class="form-control" required>
+                    </div>
+                </div>
+
+                <!-- Tabla de Productos -->
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered table-striped" id="tablaProductos">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Producto (ID - Descripción)</th>
+                                <th>Precio Unitario (Bs)</th>
+                                <th>Cantidad</th>
+                                <th>Subtotal (Bs)</th>
+                                <th>Eliminar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoTabla">
+                            <!-- Se llenan dinámicamente -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-secondary">
+                                <th colspan="3" class="text-end fs-5">TOTAL A PAGAR:</th>
+                                <th id="totalGeneral" class="fs-5 text-success">Bs 0.00</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg">✅ Registrar Venta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Historial de Ventas -->
+    <h4>📋 Historial de Ventas</h4>
+    {% if ventas %}
+    {% for v in ventas %}
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <strong>Comprobante:</strong> {{ v.num_comprobante }} &nbsp;|&nbsp;
+                <strong>Fecha:</strong> {{ v.fecha_venta.strftime('%d/%m/%Y %H:%M') }} &nbsp;|&nbsp;
+                <strong>CI/NIT:</strong> {{ v.cliente.ci_cliente if v.cliente else '-' }} &nbsp;|&nbsp;
+                <strong>Cliente:</strong> {{ v.cliente.nombre_cliente if v.cliente else 'Cliente Final' }} &nbsp;|&nbsp;
+                <strong>Total:</strong> <span class="text-success fs-6">Bs {{ "%.2f"|format(v.total_venta) }}</span>
+            </div>
+            <!-- ✅ BOTÓN COMPROBANTE -->
+            <a href="{{ url_for('ventas.comprobante_venta', id_venta=v.id_venta) }}" target="_blank" class="btn btn-primary btn-sm">
+                🧾 Ver Comprobante
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Producto</th>
+                        <th>Descripción / Marca</th>
+                        <th>Precio Unit.</th>
+                        <th>Cant.</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in v.detalles %}
+                    <tr>
+                        <td>{{ d.producto.id_producto }}</td>
+                        <td>{{ d.producto.nombre_producto }}</td>
+                        <td>{{ d.producto.marca or '-' }} | {{ d.producto.descripcion or '-' }}</td>
+                        <td>Bs {{ "%.2f"|format(d.precio_unitario) }}</td>
+                        <td>{{ d.cantidad }}</td>
+                        <td><strong>Bs {{ "%.2f"|format(d.subtotal) }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-muted text-center py-3">Sin detalles registrados</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="alert alert-info" style="border: 2px solid #000000;">
+        📋 No hay ventas registradas
+    </div>
+    {% endif %}
+
+    <a href="/menu" class="btn btn-secondary mt-3">← Volver al Menú</a>
+</div>
+
+<script>
+const productos = {{ productos | tojson | safe }};
+let filaNum = 0;
+
+function agregarFila() {
+    filaNum++;
+    const tbody = document.getElementById('cuerpoTabla');
+    const fila = document.createElement('tr');
+    fila.id = `fila-${filaNum}`;
+    
+    fila.innerHTML = `
+        <td>
+            <select name="id_producto[]" class="form-select" required onchange="actualizarPrecio(this)">
+                <option value="">-- Seleccionar producto --</option>
+                ${productos.map(p => 
+                    `<option value="${p.id_producto}" data-precio="${p.precio_venta}">
+                        ID:${p.id_producto} - ${p.nombre_producto} (Stock: ${p.stock})
+                    </option>`
+                ).join('')}
+            </select>
+        </td>
+        <td><input type="number" step="0.01" name="precio_unitario[]" class="form-control" readonly value="0.00"></td>
+        <td><input type="number" name="cantidad[]" class="form-control" min="1" value="1" required onchange="actualizarSubtotal(this)"></td>
+        <td><input type="number" step="0.01" name="subtotal[]" class="form-control" readonly value="0.00"></td>
+        <td><button type="button" class="btn btn-danger btn-sm" onclick="eliminarFila(${filaNum})">✕</button></td>
+    `;
+    tbody.appendChild(fila);
+    calcularTotal();
+}
+
+function actualizarPrecio(select) {
+    const fila = select.closest('tr');
+    const precio = select.selectedOptions[0].dataset.precio || 0;
+    fila.querySelector('input[name="precio_unitario[]"]').value = parseFloat(precio).toFixed(2);
+    actualizarSubtotal(fila.querySelector('input[name="cantidad[]"]'));
+}
+
+function actualizarSubtotal(input) {
+    const fila = input.closest('tr');
+    const precio = parseFloat(fila.querySelector('input[name="precio_unitario[]"]').value) || 0;
+    const cant = parseInt(input.value) || 0;
+    fila.querySelector('input[name="subtotal[]"]').value = (precio * cant).toFixed(2);
+    calcularTotal();
+}
+
+function eliminarFila(id) {
+    document.getElementById(`fila-${id}`).remove();
+    calcularTotal();
+}
+
+function calcularTotal() {
+    let total = 0;
+    document.querySelectorAll('input[name="subtotal[]"]').forEach(i => {
+        total += parseFloat(i.value) || 0;
+    });
+    document.getElementById('totalGeneral').textContent = `Bs ${total.toFixed(2)}`;
+}
+
+// Agregar primera fila automáticamente al cargar
+window.onload = agregarFila;
+</script>
+{% endblock %}

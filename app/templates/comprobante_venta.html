@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprobante - CONSTRUYE BIEN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #f8f9fa;
+            padding: 25px;
+        }
+        .comprobante {
+            max-width: 580px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .marca-agua {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-25deg);
+            font-size: 72px;
+            font-weight: 900;
+            color: rgba(245, 158, 11, 0.06);
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+            letter-spacing: 2px;
+        }
+        .contenido { position: relative; z-index: 1; }
+
+        .header {
+            text-align: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f59e0b;
+        }
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .logo-img { height: 55px; }
+        .empresa h1 { font-size: 1.55rem; color: #1e293b; letter-spacing: 0.5px; }
+        .empresa p { font-size: 0.85rem; color: #64748b; }
+        .num-comprobante {
+            background: #1e293b;
+            color: #fff;
+            display: inline-block;
+            padding: 6px 24px;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        h2 {
+            text-align: center;
+            font-size: 1.25rem;
+            margin: 15px 0;
+            color: #1e293b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 15px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .info p strong { color: #374151; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+        th {
+            background: #f9fafb;
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 0.85rem;
+            color: #4b5563;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #f3f4f6;
+            color: #1f2937;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+
+        .totales {
+            margin-left: auto;
+            width: 260px;
+            font-size: 0.9rem;
+        }
+        .totales p { padding: 5px 0; }
+        .totales .total {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+
+        .verificacion {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f9fafb;
+            border-left: 3px solid #f59e0b;
+            font-size: 0.78rem;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+        .verificacion strong { color: #1f2937; }
+
+        .mensaje {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #059669;
+            margin-top: 15px;
+        }
+        .pie {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px dashed #e5e7eb;
+        }
+        .botones {
+            text-align: center;
+            margin-top: 25px;
+        }
+        button, a {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+            font-weight: 500;
+        }
+        .btn-imprimir {
+            background: #2563eb;
+            color: #fff;
+        }
+        .btn-imprimir:hover { background: #1d4ed8; }
+        .btn-volver {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        .btn-volver:hover { background: #d1d5db; }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .comprobante { box-shadow: none; padding: 20px; }
+            .botones { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="comprobante">
+        <div class="marca-agua">CONSTRUYE BIEN</div>
+        <div class="contenido">
+            <div class="header">
+                <div class="logo-container">
+                    <img src="{{ url_for('static', filename='imagenes/logoCnstruyeBien.png') }}" alt="CONSTRUYE BIEN" class="logo-img">
+                    <div class="empresa">
+                        <h1>CONSTRUYE BIEN</h1>
+                        <p>Ferretería y Construcción • La Paz, Bolivia</p>
+                    </div>
+                </div>
+                <div class="num-comprobante">
+                    COMPROBANTE: {{ venta.num_comprobante if venta else 'COMP-000000' }}
+                </div>
+            </div>
+
+            <h2>Comprobante de Venta</h2>
+
+            <div class="info">
+                <p><strong>Cliente:</strong> {{ venta.cliente.nombre_cliente if venta.cliente else 'Cliente Final' }}</p>
+                <p><strong>NIT/CI:</strong> {{ venta.cliente.ci_cliente if venta.cliente else '---------' }}</p>
+                <p><strong>Fecha:</strong> {{ venta.fecha_venta.strftime('%d/%m/%Y %H:%M') if venta else '' }}</p>
+                <p><strong>Pago:</strong> Efectivo</p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Descripción</th>
+                        <th class="text-center">Cant.</th>
+                        <th class="text-right">P. Unit.</th>
+                        <th class="text-right">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for detalle in venta.detalles %}
+                    <tr>
+                        <td>{{ detalle.producto.nombre_producto }}</td>
+                        <td class="text-center">{{ detalle.cantidad }}</td>
+                        <td class="text-right">Bs {{ "%.2f"|format(detalle.precio_unitario) }}</td>
+                        <td class="text-right">Bs {{ "%.2f"|format(detalle.subtotal) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center" style="color:#9ca3af">Sin detalles registrados</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="totales">
+                <p><strong>Subtotal:</strong> &nbsp;&nbsp; Bs {{ "%.2f"|format(venta.total_venta) }}</p>
+                <p><strong>IVA (14%):</strong> &nbsp;&nbsp; Bs {{ "%.2f"|format(venta.total_venta * 0.14) }}</p>
+                <p class="total">TOTAL: Bs {{ "%.2f"|format(venta.total_venta) }}</p>
+            </div>
+
+            <!-- ✅ VERIFICACIÓN CORREGIDA -->
+            <div class="verificacion">
+                🔒 <strong>Verificación:</strong><br>
+                {{ venta.num_comprobante }}-{{ venta.fecha_venta.strftime('%Y%m%d%H%M') }}-{{ "%0.0f"|format(venta.total_venta * 100) }}-{{ "%06d"|format(venta.id_venta) }}
+                <br><small>No válido sin firma. Emitido por CONSTRUYE BIEN.</small>
+            </div>
+
+            <p class="mensaje">¡Gracias por su compra!</p>
+
+            <div class="pie">
+                CONSTRUYE BIEN • La Paz, Bolivia • Tel: 72048091 (ziber)
+            </div>
+        </div>
+    </div>
+
+    <div class="botones">
+        <button class="btn-imprimir" onclick="window.print()">🖨️ Imprimir</button>
+        <a href="{{ url_for('ventas.ventas') }}" class="btn-volver">← Volver</a>
+    </div>
+</body>
+</html>
